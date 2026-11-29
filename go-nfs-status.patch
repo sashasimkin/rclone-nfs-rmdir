@@ -1,0 +1,23 @@
+diff --git a/nfs_onremove.go b/nfs_onremove.go
+index 53a7ca7..5ab017f 100644
+--- a/nfs_onremove.go
++++ b/nfs_onremove.go
+@@ -3,6 +3,7 @@ package nfs
+ import (
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"os"
+ 
+ 	"github.com/go-git/go-billy/v5"
+@@ -49,6 +50,10 @@ func onRemove(ctx context.Context, w *response, userHandle Handler) error {
+ 
+ 	err = fs.Remove(toDelete)
+ 	if err != nil {
++		var statusErr *NFSStatusError
++		if errors.As(err, &statusErr) {
++			return statusErr
++		}
+ 		if os.IsNotExist(err) {
+ 			return &NFSStatusError{NFSStatusNoEnt, err}
+ 		}
